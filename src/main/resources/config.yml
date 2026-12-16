@@ -1,0 +1,447 @@
+# ============================================================================
+#  MultiTaskFFA - config.yml        (reload with /ffa reload)
+# ============================================================================
+# Item entry keys (used by kits.*.items, shop.items and vip-kits.yml):
+#   material: BUKKIT_MATERIAL          fallback-material: USED_IF_MATERIAL_MISSING
+#   amount: 1 | max                    stacks: N  (N full stacks of the item)
+#   enchants: {sharpness: 5, ...}      (minecraft enchant ids, levels may exceed vanilla)
+#   name / lore (legacy &-codes, &#rrggbb)   unbreakable: true
+#   durability: N   -> N uses REMAINING (flint & steel, crossbow, elytra ...)
+#   slot: head | chest | legs | feet | offhand | 0-35   (kits only; omitted = first free slot)
+#   flaming: true          -> bow/crossbow arrows are set on fire
+#   regen-seconds: N       -> item is handed back N seconds after it is placed
+#   legendary: some_id     -> free-form tag stored on the item
+#   potion: strong_healing -> base potion type (POTION / SPLASH_POTION / LINGERING_POTION)
+#   firework-power: 1-3    -> flight power of a firework rocket
+#   custom-model-data: N   -> resource-pack model (overrides the per-material value below)
+#   item-model: "ns:key"   -> optional item_model component
+#   marker: some_id        -> PDC marker (defaults to the kit id / shop id)
+#   no-drop: true          -> item can never be dropped by the player
+
+# Seconds between kit rotations (15 min = 900)
+rotation-seconds: 900
+# Damage protection after teleport/rotation (covers the roulette as well)
+protection-seconds: 4
+teleport-on-join: true
+heal-on-rotate: true
+
+roulette:
+  steps: 12          # number of BossBar frames before the final kit is shown
+  step-ticks: 3      # ticks between frames
+  avoid-recent: 1    # a random pick skips the N kits at the END of the cycle queue (the last played ones)
+
+spawn:
+  world: world
+  x: 0.5
+  y: 80.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+
+# ----------------------------------------------------------------------------
+#  HUD: two BossBars at the top. Upper = notices (roulette, kit change, summons) or the timer,
+#  lower = the active kit. The ActionBar is NOT used by this plugin (reserved for legendary cooldowns).
+# ----------------------------------------------------------------------------
+hud:
+  timer-format: "&7Следующая смена кита через &e{time}"
+  kit-format: "&eТекущий кит: &f{kit}"
+  roulette-format: "&6Рулетка китов: &f{kit}"
+  chosen-format: "&aНовый кит: &f{kit}"
+  chosen-notice-ticks: 100
+  mahoraga-format: "&4&lПризван Махорага! &7Призыватель: &f{player}"
+
+# ----------------------------------------------------------------------------
+#  COINS
+# ----------------------------------------------------------------------------
+coins:
+  kill-reward: 10
+  # Killing the SAME victim again inside this window pays nothing (per killer -> victim pair).
+  # Other victims are paid normally while the timer of one victim is running.
+  kill-cooldown-seconds: 180
+  # Killer and victim on the same IP -> no coins (anti multi-account abuse)
+  same-ip-no-reward: false
+  # Killing yourself / dying to your own TNT or explosion never pays (always on).
+  # Bonus for killing N DIFFERENT players inside the time window
+  distinct-target-bonus:
+    enabled: true
+    targets: 5
+    bonus: 25
+    window-seconds: 900
+  # Kills made by a Mahoraga are credited to its creator
+  mahoraga-kill-credit: true
+
+anti-abuse:
+  cancel-kit-item-drop: true          # kit items cannot be thrown away (no passing items between players/kits)
+  cancel-persistent-item-drop: true   # same for shop/legendary/custom items
+  drop-persistent-on-death: true      # shop items still drop on death (kit items and no-drop items never do)
+
+leaderboard:
+  size: 10
+
+# Optional resource-pack models applied to EVERY item of that material built by the plugin (0 = off).
+custom-model-data:
+  CROSSBOW: 0
+  TOTEM_OF_UNDYING: 0
+  FLINT_AND_STEEL: 0
+  ELYTRA: 0
+  FIREWORK_ROCKET: 0
+
+# ----------------------------------------------------------------------------
+#  ARENA: the map is built by hand, only player-made changes are reverted
+# ----------------------------------------------------------------------------
+arena:
+  worlds: []                        # empty = the world of 'spawn'
+  clean-on-rotation: true           # restore placed blocks + remove drops at every rotation and on /ffa clear
+  clean-drops: true                 # remove dropped items, arrows, primed TNT, TNT minecarts, potions, orbs
+  blocks-per-tick: 3000             # restore speed
+  max-tracked-blocks: 250000
+  protect-static-blocks: true       # blocks of the built arena cannot be broken, burned or blown up
+  no-drops-from-placed-blocks: true # setDropItems(false) for player-placed blocks, explosion yield 0
+  placeable: []                     # empty = any block may be placed; or e.g. [COBWEB, OAK_PLANKS, CRAFTING_TABLE]
+
+kit-edit:
+  enabled: true
+  title: "&8Раскладка: {kit}"
+  save-name: "&aСохранить и закрыть"
+  reset-name: "&cСбросить раскладку"
+  info-name: "&eЛКМ - переставить предмет. Применится при следующей выдаче кита."
+
+npc:
+  name: "&6&lМАГАЗИН"
+
+# ----------------------------------------------------------------------------
+#  MAHORAGA
+# ----------------------------------------------------------------------------
+mahoraga:
+  enabled: true
+  cooldown-seconds: 600        # per summoner
+  max-active: 1                # Mahoragas alive at the same time (whole server)
+  spawn-distance: 6.0          # blocks in front of the summoner
+  summon-item:
+    material: ECHO_SHARD
+    name: "&4&lПризыв Махорагу"
+    lore: ["&7ПКМ - призвать Махорагу", "&7Он атакует всех, кроме вас"]
+    custom-model-data: 0
+    item-model: ""
+  scene:
+    duration-ticks: 40         # 2 seconds
+    freeze: true               # movement, attacks and item use are blocked; game mode is NOT changed
+    radius: 0                  # 0 = every player in the world, otherwise blocks around the summon point
+    turn-smoothing: 0.35       # 0.05 (slow) .. 1.0 (instant) view turn per tick
+  golem:                       # IronGolem base
+    name: "&4&lМахорага"
+    health: 400
+    speed: 0.45
+    attack-damage: 18
+    knockback-resistance: 1.0
+    follow-range: 64
+    armor: 0
+    target-range: 48           # nearest player in this range is attacked
+  wheel:                       # adaptation wheel (ItemDisplay) on the golem and above the summoner's head
+    material: CLOCK            # item shown by the display
+    custom-model-data-base: 7000   # model = base + stage (stage = sum of adaptation levels); 0 = no model
+    item-model: ""                 # optional item_model instead of custom_model_data
+    scale: 1.2
+    golem-offset-y: 3.3
+    owner-offset-y: 2.5
+    degrees-per-level: 45      # the wheel turns this much on every adaptation level
+    max-stage: 32
+    owner-sees-own-wheel: false
+  adaptation:
+    percent-per-level: 20      # resistance gained per level
+    max-level: 4               # level cap per attack type
+    max-resistance-percent: 80 # hard cap of the resistance
+    hits-per-level:            # hits of that type needed for the next level
+      sword: 3
+      axe: 3
+      tnt_minecart: 2
+      tnt: 2
+      mace: 2
+      spear: 3
+      crossbow: 3
+      bow: 4
+    names:
+      sword: "меч"
+      axe: "топор"
+      tnt_minecart: "вагонетка с ТНТ"
+      tnt: "ТНТ"
+      mace: "булава"
+      spear: "копьё"
+      crossbow: "арбалет"
+      bow: "лук"
+
+messages:
+  prefix: "&8[&6FFA&8] &r"
+  no-permission: "&cУ вас нет прав."
+  player-only: "&cЭту команду может использовать только игрок."
+  usage: "&eИспользование: &f{usage}"
+  reloaded: "&aКонфигурация перезагружена."
+  spawn-set: "&aТочка спавна установлена."
+  rotation-started: "&aСлучайная ротация запущена."
+  rotation-started-kit: "&aЗапущен кит: &f{kit}"
+  arena-cleared: "&aАрена очищена (поставленные игроками блоки и дроп)."
+  # Sent through /tellraw when custom/shop items are moved to the ender chest
+  stowed: "&6Ваши кастомные вещи были сложены в эндер сундук"
+  kit-chosen: "&eВыбран набор: &f{kit}"
+  kit-not-found: "&cКит &f{kit} &cне найден."
+  kit-edit-saved: "&aРаскладка кита &f{kit} &aсохранена. Применится при следующей выдаче кита."
+  kit-edit-reset: "&aРаскладка сброшена."
+  kill-reward: "&6+{coins} монет &7(баланс: {balance})"
+  kill-bonus: "&6+{bonus} монет &7бонус за {targets} разных целей!"
+  not-enough-coins: "&cНедостаточно монет! Нужно &6{price}&c, у вас &6{balance}&c."
+  purchased: "&aВы купили &f{item} &aза &6{price} &aмонет."
+  shop-cooldown: "&cЭтот товар можно купить снова через &e{seconds} &cсек."
+  inventory-full: "&cОсвободите хотя бы один слот в инвентаре."
+  player-not-found: "&cИгрок не найден."
+  invalid-amount: "&cНеверное число."
+  coins-updated: "&aБаланс &f{player}&a: &6{balance}"
+  coins-balance: "&eБаланс &f{player}&e: &6{balance}"
+  balance-self: "&eВаш баланс: &6{balance} монет"
+  leaderboard-header:
+    kill: "&6&l=== Топ по убийствам ==="
+    coin: "&6&l=== Топ по монетам ==="
+    playtime: "&6&l=== Топ по времени игры ==="
+    death: "&6&l=== Топ по смертям ==="
+  leaderboard-line: "&e#{rank} &f{player} &8- &6{value}"
+  leaderboard-you: "&7Ваш результат: &e{value}"
+  leaderboard-empty: "&7Пока нет данных."
+  mahoraga-disabled: "&cПризыв Махораги отключён."
+  mahoraga-already: "&cВаш Махорага уже призван."
+  mahoraga-limit: "&cСейчас на сервере уже есть Махорага."
+  mahoraga-cooldown: "&cПризыв будет доступен через &e{seconds} &cсек."
+  mahoraga-adapted: "&5Махорага адаптировался к &f{type} &7(уровень {level}, сопротивление {percent}%)"
+  mahoraga-gone: "&7Махорага игрока &f{player} &7исчез."
+  npc-invalid-id: "&cID может содержать только a-z, 0-9, _ и - (до 32 символов)."
+  npc-exists: "&cNPC &f{id} &cуже существует."
+  npc-missing: "&cNPC &f{id} &cне найден."
+  npc-spawned: "&aNPC &f{id} &aсоздан."
+  npc-removed: "&aNPC &f{id} &aудалён."
+  npc-moved: "&aNPC &f{id} &aперемещён."
+  npc-skin-pending: "&7Загрузка скина для &f{id}&7..."
+  npc-skin-ok: "&aСкин для &f{id} &aприменён."
+  npc-skin-fail: "&cНе удалось применить скин (URL недоступен или неверен)."
+
+# ----------------------------------------------------------------------------
+#  SHOP
+# ----------------------------------------------------------------------------
+# Optional per entry:
+#   command: "some command {player}"   -> run from console instead of giving an item; whatever lands in the
+#                                         inventory is tagged persistent automatically (external plugins)
+#   requires-plugin: PluginName        -> entry is hidden while that plugin is not enabled
+#   enabled: false                     -> hide the entry
+#   cooldown-seconds: N                -> per-player delay between purchases of this entry
+#   special: mahoraga                  -> the Mahoraga summon item
+#   slot: N                            -> fixed GUI slot (default: filled automatically)
+# For command entries 'material'/'name'/'lore' only define the icon in the GUI.
+shop:
+  title: "&6&lFFA Shop"
+  rows: 6
+  filler: true
+  balance-name: "&6Ваш баланс: &e{balance} монет"
+  price-lore:
+    - ""
+    - "&7Цена: &6{price} монет"
+    - "&eНажмите, чтобы купить"
+  items:
+    - {id: totem, price: 100, material: TOTEM_OF_UNDYING, name: "&eТотем бессмертия"}
+    - {id: egapple, price: 100, material: ENCHANTED_GOLDEN_APPLE, amount: 1, name: "&dЗачарованное золотое яблоко"}
+    - {id: gapple32, price: 50, material: GOLDEN_APPLE, amount: 32, name: "&6Золотые яблоки x32"}
+    - {id: cobweb16, price: 40, material: COBWEB, amount: 16, name: "&fПаутина x16"}
+    - {id: pearl8, price: 70, material: ENDER_PEARL, amount: 8, name: "&5Эндер-жемчуг x8"}
+    - {id: flint25, price: 30, material: FLINT_AND_STEEL, durability: 25, name: "&6Огниво (25 использований)"}
+    - {id: breeze8, price: 60, material: BREEZE_ROD, amount: 8, name: "&bСтержни бриза x8"}
+    - {id: heal_splash, price: 35, material: SPLASH_POTION, potion: strong_healing, name: "&cВзрывное зелье исцеления II"}
+    - {id: turtle_master, price: 65, material: POTION, potion: strong_turtle_master, name: "&2Зелье черепашьей мощи (макс.)"}
+    # durability = remaining uses. Elytra lose 1 per second of flight -> ~95 = about 1.5 minutes of flying.
+    - {id: elytra, price: 140, material: ELYTRA, durability: 95, name: "&fЭлитры (~1.5 мин полёта)"}
+    - {id: fireworks4, price: 25, material: FIREWORK_ROCKET, amount: 4, firework-power: 2, name: "&eФейерверки x4"}
+    - {id: crossbow_qc, price: 100, material: CROSSBOW, durability: 20, enchants: {quick_charge: 3}, name: "&bАрбалет: быстрая зарядка III"}
+    - {id: crossbow_flame, price: 150, material: CROSSBOW, durability: 10, flaming: true, enchants: {flame: 1}, name: "&6Пылающий арбалет", lore: ["&7Стрелы поджигают цель"]}
+    - {id: tnt_cart, price: 20, material: TNT_MINECART, amount: 1, name: "&cTNT-вагонетка"}
+    - id: regen_tnt_cart
+      price: 2000
+      material: TNT_MINECART
+      regen-seconds: 15
+      legendary: regen_tnt_cart
+      name: "&c&lСамовосстанавливающаяся TNT-вагонетка"
+      lore: ["&7Возвращается через 15 секунд после установки"]
+    - {id: crown, price: 500, material: CARVED_PUMPKIN, name: "&6&lКорона", lore: ["&7Носите на голове - набор не заменит шлем"]}
+
+    # ---- external plugin: LegendaryTnt (custom TNT minecart) -> command /legendarytnt <player>
+    - id: legendary_tnt_cart
+      price: 150
+      requires-plugin: LegendaryTnt
+      command: "legendarytnt {player}"
+      material: TNT_MINECART
+      name: "&c&lЛегендарная вагонетка с ТНТ"
+      lore: ["&7Бесконечная, КД как у ванили"]
+
+    # ---- external plugin: DemoraLegendaryWeapons -> /demorahop give <weapon> <player>
+    #  weapon ids: sculk_crossbow midas_sword mjolnir shadow_blade reaper_scythe villager_staff dragon_katana
+    #  excalibur void_staff magma_club shrink_ray chainsaw_sword wither_sickles cloud_sword hypnosis_staff
+    #  emerald_blade golem_hammer toxic_crossbow lich_staff artemis_bow poseidon_trident aiglos
+    #  reinforced_elytra ravager_horn freezing_chakram sculkweavers_lantern war_pick beehive_blaster
+    #  harpoon_launcher elemental_staff fugu_cannon admon_stick ...  (see /demorahop tab completion)
+    - id: legendary_mjolnir
+      price: 800
+      requires-plugin: DemoraLegendaryWeapons
+      command: "demorahop give mjolnir {player}"
+      material: NETHERITE_AXE
+      name: "&6&lМьёльнир"
+      lore: ["&7Легендарное оружие"]
+    - id: legendary_excalibur
+      price: 1000
+      requires-plugin: DemoraLegendaryWeapons
+      command: "demorahop give excalibur {player}"
+      material: NETHERITE_SWORD
+      name: "&6&lЭкскалибур"
+      lore: ["&7Легендарное оружие"]
+    - id: legendary_dragon_katana
+      price: 1200
+      requires-plugin: DemoraLegendaryWeapons
+      command: "demorahop give dragon_katana {player}"
+      material: NETHERITE_SWORD
+      name: "&6&lДраконья катана"
+      lore: ["&7Легендарное оружие"]
+    - id: legendary_reaper_scythe
+      price: 1500
+      requires-plugin: DemoraLegendaryWeapons
+      command: "demorahop give reaper_scythe {player}"
+      material: NETHERITE_HOE
+      name: "&6&lКоса жнеца"
+      lore: ["&7Легендарное оружие"]
+
+    # ---- Mahoraga summon item (1 000 000 coins)
+    - id: mahoraga
+      price: 1000000
+      special: mahoraga
+      cooldown-seconds: 600
+
+# ----------------------------------------------------------------------------
+#  KITS   (title-prefix / title-suffix may contain resource-pack unicode icons)
+#  UHC was removed. VIP/MVP/Sponsor variants live in vip-kits.yml.
+# ----------------------------------------------------------------------------
+kits:
+  low_tier_cart:
+    name: "Low Tier Cart"
+    enabled: true
+    # "\uE001" is an example resource-pack codepoint - replace with your TNT-minecart icon glyph.
+    title-prefix: "\uE001 "
+    title-suffix: " \uE001"
+    infinite-buffs: true
+    replace-helmet-if-pumpkin: true
+    items:
+      - {slot: head, material: IRON_HELMET, enchants: {protection: 2}}
+      - {slot: chest, material: IRON_CHESTPLATE, enchants: {protection: 2}}
+      - {slot: legs, material: IRON_LEGGINGS, enchants: {protection: 2}}
+      - {slot: feet, material: IRON_BOOTS, enchants: {protection: 2}}
+      - {slot: offhand, material: SHIELD, enchants: {unbreaking: 3}}
+      - {material: IRON_SWORD, enchants: {sharpness: 2}}
+      - {material: TNT_MINECART, amount: 5}
+      - {material: RAIL, amount: 64}
+      - {material: POWERED_RAIL, amount: 16}
+      - {material: BOW, enchants: {power: 2}}
+      - {material: ARROW, amount: 32}
+      - {material: GOLDEN_APPLE, amount: 16}
+      - {material: COBWEB, amount: 16}
+
+  modern_smp:
+    name: "Modern SMP"
+    enabled: true
+    title-prefix: ""
+    title-suffix: ""
+    infinite-buffs: true
+    replace-helmet-if-pumpkin: true
+    items:
+      - {slot: head, material: DIAMOND_HELMET, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: chest, material: DIAMOND_CHESTPLATE, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: legs, material: DIAMOND_LEGGINGS, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: feet, material: DIAMOND_BOOTS, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: offhand, material: SHIELD, enchants: {unbreaking: 3}}
+      - {material: NETHERITE_SWORD, enchants: {sharpness: 5, fire_aspect: 2}}
+      - {material: NETHERITE_AXE, enchants: {sharpness: 5}}
+      - {material: WIND_CHARGE, amount: 32}
+      - {material: COBWEB, amount: 64}
+      - {material: ENCHANTED_GOLDEN_APPLE, amount: 2}
+      - {material: PACKED_ICE, amount: 64}
+      - {material: EXPERIENCE_BOTTLE, amount: 64}
+      - {material: ENDER_PEARL, amount: 16}
+      - {material: WATER_BUCKET, amount: 3}
+      - {material: GOLDEN_APPLE, amount: 64}
+      - {material: GOLDEN_CARROT, amount: 64}
+      - {material: CHORUS_FRUIT, amount: 64}
+
+  spear_mace:
+    name: "Spear | Mace"
+    enabled: true
+    title-prefix: ""
+    title-suffix: ""
+    infinite-buffs: true
+    replace-helmet-if-pumpkin: true
+    items:
+      - {slot: head, material: NETHERITE_HELMET, enchants: {protection: 4}}
+      - {slot: chest, material: NETHERITE_CHESTPLATE, enchants: {protection: 4}}
+      - {slot: legs, material: NETHERITE_LEGGINGS, enchants: {protection: 4}}
+      - {slot: feet, material: NETHERITE_BOOTS, enchants: {protection: 4, feather_falling: 4}}
+      - {slot: offhand, material: SHIELD, enchants: {unbreaking: 3}}
+      - {material: NETHERITE_SPEAR, fallback-material: NETHERITE_SWORD, enchants: {sharpness: 5, unbreaking: 3, lunge: 3}}
+      - {material: MACE, enchants: {density: 5, wind_burst: 1, unbreaking: 3}}
+      - {material: NETHERITE_SWORD, enchants: {sharpness: 5, unbreaking: 3}}
+      - {material: NETHERITE_AXE, enchants: {sharpness: 5, unbreaking: 3}}
+      - {material: GOLDEN_APPLE, stacks: 1}
+      - {material: COOKED_BEEF, stacks: 1}
+      - {material: ENDER_PEARL, stacks: 4}
+      - {material: WIND_CHARGE, stacks: 3}
+
+  diamond_smp:
+    name: "Diamond SMP"
+    enabled: true
+    title-prefix: ""
+    title-suffix: ""
+    infinite-buffs: true
+    replace-helmet-if-pumpkin: true
+    items:
+      - {slot: head, material: DIAMOND_HELMET, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: chest, material: DIAMOND_CHESTPLATE, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: legs, material: DIAMOND_LEGGINGS, enchants: {protection: 4, unbreaking: 3, mending: 1, swift_sneak: 3}}
+      - {slot: feet, material: DIAMOND_BOOTS, enchants: {protection: 4, unbreaking: 3, mending: 1, feather_falling: 4, depth_strider: 3}}
+      - {slot: offhand, material: SHIELD, enchants: {unbreaking: 3, mending: 1}}
+      - {material: DIAMOND_SWORD, enchants: {sharpness: 5, fire_aspect: 2, unbreaking: 3}}
+      - {material: DIAMOND_AXE, enchants: {sharpness: 5, unbreaking: 3}}
+      - {material: NETHERITE_PICKAXE, enchants: {silk_touch: 1, mending: 1, efficiency: 5, unbreaking: 3}}
+      - {material: GOLDEN_APPLE, stacks: 2}
+      - {material: OAK_LOG, stacks: 1}
+      - {material: COBWEB, amount: 48}
+      - {material: WATER_BUCKET, amount: 4}
+      - {material: EXPERIENCE_BOTTLE, stacks: 1}
+      - {material: ENDER_PEARL, amount: 12}
+      - {material: CHORUS_FRUIT, amount: 3}
+
+  tnt_kit:
+    name: "TNT Kit"
+    enabled: true
+    title-prefix: ""
+    title-suffix: ""
+    infinite-buffs: true
+    replace-helmet-if-pumpkin: true
+    items:
+      - {slot: head, material: DIAMOND_HELMET, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: chest, material: DIAMOND_CHESTPLATE, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: legs, material: DIAMOND_LEGGINGS, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: feet, material: DIAMOND_BOOTS, enchants: {protection: 4, unbreaking: 3, mending: 1}}
+      - {slot: offhand, material: SHIELD, enchants: {unbreaking: 3}}
+      - {material: DIAMOND_LEGGINGS, enchants: {blast_protection: 3}}
+      - {material: WOODEN_SPEAR, fallback-material: WOODEN_SWORD, enchants: {knockback: 2}}
+      - {material: WOODEN_SWORD, enchants: {sharpness: 5, knockback: 2}}
+      - {material: GOLDEN_APPLE, stacks: 1}
+      - {material: COBWEB, stacks: 1}
+      - {material: FLINT_AND_STEEL, enchants: {mending: 1}}
+      - {material: FLINT_AND_STEEL, enchants: {mending: 1}}
+      - {material: COOKED_BEEF, stacks: 1}
+      - {material: OAK_SLAB, stacks: 1}
+      - {material: REDSTONE_BLOCK, stacks: 1}
+      - {material: EXPERIENCE_BOTTLE, stacks: 1}
+      - {material: FISHING_ROD, enchants: {unbreaking: 2, mending: 1}}
+      - {material: TNT, stacks: 2}
+      - {material: ENDER_PEARL, stacks: 2}
+      - {material: WIND_CHARGE, stacks: 3}

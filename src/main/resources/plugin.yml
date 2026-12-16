@@ -1,0 +1,31 @@
+name: MultiTaskFFA
+version: '${project.version}'
+main: net.multitask.ffa.MultiTaskFFA
+api-version: "1.21"
+author: MultiTaskServer
+description: Rotating-kit FFA with coin shop, leaderboard, personal kit layouts, VIP kits and Mahoraga.
+softdepend: [LuckPerms, LegendaryTnt, DemoraLegendaryWeapons, RedhornStonethresher]
+
+commands:
+  shop:
+    description: Open the FFA coin shop.
+    usage: /shop
+  balance:
+    description: Show your coin balance.
+    usage: /balance
+    aliases: [coins, bal]
+  leaderboard:
+    description: Top players by kills, coins, playtime or deaths.
+    usage: /leaderboard <kill|coin|playtime|death>
+    aliases: [lb, top]
+  kit:
+    description: Personal kit layout editor.
+    usage: /kit edit [kit] | /kit reset [kit]
+  ffa:
+    description: MultiTaskFFA (admin subcommands need multitaskffa.admin, /ffa balance is public).
+    usage: /ffa <setspawn|start|clear|reload|npc|coins|mahoraga|balance>
+
+permissions:
+  multitaskffa.admin:
+    description: Access to all /ffa admin subcommands.
+    default: op

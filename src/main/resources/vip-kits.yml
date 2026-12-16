@@ -1,0 +1,56 @@
+# ============================================================================
+#  MultiTaskFFA - vip-kits.yml        (reload with /ffa reload)
+# ============================================================================
+# Role specific kits for the FFA roulette. Roles come from LuckPerms groups: a player has a role when he has the
+# permission node of that role ("group.<groupname>" is created automatically by LuckPerms for every group the
+# player is in, including inherited ones). If a player has several roles, the one with the HIGHEST priority wins.
+#
+# For every role you can describe, per base kit id (see 'kits:' in config.yml), what changes:
+#   extra-items: [...]   items ADDED on top of the normal kit      (same item syntax as config.yml)
+#   items: [...]         OR a FULL replacement of the kit's items  (use instead of extra-items)
+#   name-suffix: " &a[VIP]"   appended to the kit name in the HUD
+#   infinite-buffs: true|false   optional override
+# The entry "default" is used for every kit that has no entry of its own.
+# NOTE: these are only default placeholder kits - edit them freely.
+roles:
+  vip:
+    enabled: true
+    permission: "group.vip"
+    priority: 10
+    kits:
+      default:
+        name-suffix: " &a[VIP]"
+        extra-items:
+          - {material: GOLDEN_APPLE, amount: 8}
+          - {material: ENDER_PEARL, amount: 2}
+
+  mvp:
+    enabled: true
+    permission: "group.mvp"
+    priority: 20
+    kits:
+      default:
+        name-suffix: " &b[MVP]"
+        extra-items:
+          - {material: GOLDEN_APPLE, amount: 16}
+          - {material: ENDER_PEARL, amount: 4}
+          - {material: COBWEB, amount: 8}
+
+  sponsor:
+    enabled: true
+    permission: "group.sponsor"
+    priority: 30
+    kits:
+      default:
+        name-suffix: " &6[Sponsor]"
+        extra-items:
+          - {material: ENCHANTED_GOLDEN_APPLE, amount: 1}
+          - {material: GOLDEN_APPLE, amount: 16}
+          - {material: ENDER_PEARL, amount: 6}
+          - {material: COBWEB, amount: 16}
+      # example of a kit specific override (full replacement of the items for this kit):
+      # tnt_kit:
+      #   name-suffix: " &6[Sponsor]"
+      #   items:
+      #     - {slot: head, material: DIAMOND_HELMET, enchants: {protection: 4}}
+      #     - {material: TNT, stacks: 3}
